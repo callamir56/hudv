@@ -11,13 +11,11 @@ client_scripts {
     'client/main.lua',
     'client/voice.lua',
     'client/vehicle.lua',
-    'client/radio.lua',
     'client/chat.lua'
 }
 
 server_scripts {
     'server/main.lua',
-    'server/radio.lua'
 }
 
 ui_page 'html/index.html'

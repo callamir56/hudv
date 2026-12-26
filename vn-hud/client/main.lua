@@ -234,9 +234,6 @@ local function getHudLayout()
         playerRight = (safeInset * resolutionX) + Config.PlayerInfo.OffsetRight,
         compassTop = (Config.Compass.AttachToScreenTop and 0 or (safeInset * resolutionY)) + Config.Compass.OffsetTop,
         minimapHeight = minimapHeight * resolutionY,
-        radioLeft = (safeInset * resolutionX) + Config.Status.OffsetX,
-        radioWidth = (minimapWidth * resolutionX) + Config.Status.WidthAdjustment,
-        radioBottom = ((1.0 - minimapTop) * resolutionY) + (tonumber(Config.Radio and Config.Radio.PanelLift) or 108)
     }
 end
 

@@ -137,56 +137,6 @@
         <div id="chat-suggestions" class="chat-suggestions"></div>
     </section>
 
-    <!-- Vehicle radio (Q) — music-player UI, styled after the reference image -->
-    <section id="radio-panel" class="radio-panel" aria-hidden="true" aria-label="Vehicle radio player">
-        <button id="radio-close" class="radio-close" type="button" aria-label="Close radio">✕</button>
-
-        <div class="radio-art" aria-hidden="true">
-            <svg viewBox="0 0 512 512"><path d="M499.1 6.3c8.1 6 12.9 15.6 12.9 25.7v72V368c0 44.2-43 80-96 80s-96-35.8-96-80 43-80 96-80c11.2 0 22 1.9 32 5.5V104L192 160v264c0 44.2-43 80-96 80s-96-35.8-96-80 43-80 96-80c11.2 0 22 1.9 32 5.5V96c0-10.1 4.8-19.7 12.9-25.7l304-112c8.2-3 17.5-1.7 24.6 3.6z"/></svg>
-        </div>
-
-        <div class="radio-meta">
-            <div id="radio-now" class="radio-now">Standby</div>
-            <div id="radio-sub" class="radio-sub">Choose a station</div>
-        </div>
-
-        <div class="radio-progress-wrap">
-            <input id="radio-progress" class="radio-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
-            <div class="radio-times" aria-hidden="true">
-                <span id="radio-current-time">0:00</span>
-                <span id="radio-duration">LIVE</span>
-            </div>
-        </div>
-
-        <div class="radio-controls">
-            <button id="radio-shuffle" class="radio-ctl radio-ctl--line" type="button" aria-label="Shuffle" aria-pressed="false" title="Shuffle">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h4l10-12h4"/><path d="m18 2 4 4-4 4"/><path d="M2 6h4l2.5 3"/><path d="M13.5 15 16 18h4"/><path d="m18 14 4 4-4 4"/></svg>
-            </button>
-            <button id="radio-prev" class="radio-ctl" type="button" aria-label="Previous track" title="Previous track">
-                <svg viewBox="0 0 24 24"><path d="M7 5h2.4v14H7zM21 5.8v12.4L10.8 12z"/></svg>
-            </button>
-            <button id="radio-play" class="radio-ctl radio-ctl--main" type="button" aria-label="Play or pause" title="Play / Pause">
-                <svg class="radio-icon-play" viewBox="0 0 24 24"><path d="M8 5.14v13.72L19 12z"/></svg>
-                <svg class="radio-icon-pause" viewBox="0 0 24 24"><path d="M6.5 5h3.8v14H6.5zM13.7 5h3.8v14h-3.8z"/></svg>
-            </button>
-            <button id="radio-next" class="radio-ctl" type="button" aria-label="Next track" title="Next track">
-                <svg viewBox="0 0 24 24"><path d="M14.6 5H17v14h-2.4zM3 5.8v12.4L13.2 12z"/></svg>
-            </button>
-            <button id="radio-repeat" class="radio-ctl radio-ctl--line" type="button" aria-label="Repeat" aria-pressed="false" title="Repeat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-            </button>
-        </div>
-
-        <div id="radio-list" class="radio-list" aria-label="Stations"></div>
-
-        <div class="radio-foot">
-            <svg class="radio-vol-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            <input id="radio-volume" class="radio-volume" type="range" min="0" max="100" value="55" aria-label="Volume">
-            <span id="radio-vol-num">55</span>
-        </div>
-        <audio id="radio-audio" preload="none"></audio>
-    </section>
-
     <audio id="seatbelt-audio" src="m.mp3" preload="auto" loop></audio>
 
     <div id="status-hud" class="status-hud" aria-hidden="true">

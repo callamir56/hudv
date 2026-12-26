@@ -50,40 +50,19 @@
     </section>
 
     <section id="vehicle-hud" class="vehicle-hud" aria-label="Vehicle status">
-        <div id="vehicle-speed-panel" class="vehicle-cluster">
+        <div id="vehicle-speed-panel" class="vehicle-speed-panel">
             <div class="vehicle-signal vehicle-signal--left" data-vehicle-indicator="left">‹</div>
-            <div class="vehicle-signal vehicle-signal--right" data-vehicle-indicator="right">›</div>
 
-            <div class="vehicle-dials">
-                <!-- RPM dial (left): needle angle + gear from the same payload as before -->
-                <div class="dial dial--rpm" id="vehicle-rpm-dial">
-                    <div class="dial-redzone" aria-hidden="true"></div>
-                    <div class="dial-ticks" id="rpm-ticks" aria-hidden="true"></div>
-                    <div class="dial-needle dial-needle--rpm" aria-hidden="true"></div>
-                    <div class="dial-hub" aria-hidden="true"></div>
-                    <div class="dial-readout">
-                        <span class="dial-readout-label">GEAR</span>
-                        <span id="vehicle-gear" class="vehicle-gear">N</span>
-                    </div>
-                    <div class="dial-caption">RPM x1000</div>
-                </div>
-
-                <!-- Speed dial (right): scale follows the configured unit -->
-                <div class="dial dial--speed" id="vehicle-speed-dial">
-                    <div class="dial-ticks" id="speed-ticks" aria-hidden="true"></div>
-                    <div class="dial-needle dial-needle--speed" aria-hidden="true"></div>
-                    <div class="dial-hub" aria-hidden="true"></div>
-                    <div class="dial-readout">
-                        <span id="vehicle-speed" class="vehicle-speed-value">000</span>
-                        <span class="dial-readout-row">
-                            <span id="vehicle-unit" class="vehicle-speed-unit">KM/H</span>
-                            <span id="vehicle-trip" class="vehicle-trip">0.0 KM</span>
-                        </span>
+            <div class="vehicle-telemetry">
+                <div class="vehicle-speed-line">
+                    <span id="vehicle-speed" class="vehicle-speed-value">000</span>
+                    <div class="vehicle-speed-meta">
+                        <span id="vehicle-unit" class="vehicle-speed-unit">KM/H</span>
+                        <span id="vehicle-trip" class="vehicle-trip">0.0 KM</span>
                     </div>
                 </div>
-            </div>
 
-            <div class="vehicle-bars-row">
+                <div class="vehicle-bars-row">
                     <div class="vehicle-stat vehicle-stat--fuel">
                         <span class="vehicle-stat-label">FUEL</span>
                         <div class="vehicle-stat-track"><div id="vehicle-fuel-fill" class="vehicle-stat-fill"></div></div>
@@ -95,6 +74,7 @@
                         <span id="vehicle-engine" class="vehicle-stat-value">100</span>
                     </div>
                 </div>
+            </div>
 
             <div class="vehicle-icons">
                 <div id="vehicle-ignition" class="vehicle-icon" title="Engine">
@@ -109,6 +89,20 @@
                 <div id="vehicle-lock" class="vehicle-icon" title="Door lock">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V6.7a4 4 0 0 0-8 0V9H7a2 2 0 0 0-2 2v9h14v-9a2 2 0 0 0-2-2Zm-7-2.3a2 2 0 0 1 4 0V9h-4V6.7Zm2 9.8a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6Z"></path></svg>
                 </div>
+            </div>
+
+            <div class="vehicle-signal vehicle-signal--right" data-vehicle-indicator="right">›</div>
+        </div>
+
+        <div id="vehicle-rpm-rail" class="vehicle-rpm-rail">
+            <span class="vehicle-rpm-label">RPM</span>
+            <div class="vehicle-rpm-track">
+                <div id="vehicle-rpm-fill" class="vehicle-rpm-fill"></div>
+                <div class="vehicle-rpm-ticks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="vehicle-gear-box">
+                <span class="vehicle-gear-label">GEAR</span>
+                <span id="vehicle-gear" class="vehicle-gear">N</span>
             </div>
         </div>
     </section>

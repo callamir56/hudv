@@ -210,7 +210,7 @@ Config.PlayerInfo = {
     Enabled = true,
     UpdateInterval = 150,
     ESXRefreshInterval = 2000,
-    OffsetRight = 22,
+    OffsetRight = 12, -- فاصله از لبه راست (کمتر = چسبیده‌تر به راست)
     OffsetTop = 42,
     NameSource = 'database',
     ShowJobGrade = true,

@@ -28,7 +28,6 @@
     const voiceBars = document.getElementById('voice-bars');
     const vehicleHud = document.getElementById('vehicle-hud');
     const vehicleSpeedPanel = document.getElementById('vehicle-speed-panel');
-    const vehicleRpmRail = document.getElementById('vehicle-rpm-rail');
     const vehicleSpeed = document.getElementById('vehicle-speed');
     const vehicleUnit = document.getElementById('vehicle-unit');
     const vehicleTrip = document.getElementById('vehicle-trip');
@@ -37,7 +36,9 @@
     const vehicleEngine = document.getElementById('vehicle-engine');
     const vehicleEngineFill = document.getElementById('vehicle-engine-fill');
     const vehicleGear = document.getElementById('vehicle-gear');
-    const vehicleRpmFill = document.getElementById('vehicle-rpm-fill');
+    const vehicleRpmDial = document.getElementById('vehicle-rpm-dial');
+    const rpmTicksEl = document.getElementById('rpm-ticks');
+    const speedTicksEl = document.getElementById('speed-ticks');
     const vehicleIgnition = document.getElementById('vehicle-ignition');
     const vehicleSeatbelt = document.getElementById('vehicle-seatbelt');
     const vehicleLights = document.getElementById('vehicle-lights');
@@ -316,6 +317,8 @@
         if (typeof config.gearColor === 'string') vehicleHud.style.setProperty('--vehicle-gear', config.gearColor);
     };
 
+    /* Legacy RPM-rail layout sent by vehicle.lua: the CSS vars are kept for
+       compatibility, but the twin-dial layout no longer positions by them. */
     const layoutVehicleRail = (layout = {}) => {
         vehicleHud.style.setProperty('--rpm-left', `${numberOr(layout.left)}px`);
         vehicleHud.style.setProperty('--rpm-top', `${numberOr(layout.top)}px`);
@@ -330,20 +333,54 @@
         return percentage;
     };
 
+    /* Twin-dial ticks, generated here so the speed dial always matches the
+       configured unit (KM/H 0-240 / MPH 0-200) — no extra Lua data needed. */
+    let speedDialUnit = '';
+    const buildDialTicks = (container, max, majorStep, minorStep, redFrom) => {
+        if (!container) return;
+        container.innerHTML = '';
+        for (let value = 0; value <= max + 0.001; value += minorStep) {
+            const degrees = -120 + (value / max) * 240;
+            const isMajor = Math.abs(value / majorStep - Math.round(value / majorStep)) < 0.001;
+            const isRed = typeof redFrom === 'number' && value >= redFrom;
+            const tick = document.createElement('span');
+            tick.className = `dial-tick${isMajor ? ' is-major' : ''}${isMajor && isRed ? ' is-red' : ''}`;
+            tick.style.transform = `translate(-50%, -50%) rotate(${degrees}deg) translateY(calc(var(--dial-d) / -2 + 9px))`;
+            container.appendChild(tick);
+            if (isMajor) {
+                const num = document.createElement('span');
+                num.className = `dial-num${isRed ? ' is-red' : ''}`;
+                num.textContent = String(Math.round(value));
+                num.style.transform = `translate(-50%, -50%) rotate(${degrees}deg) translateY(calc(var(--dial-d) / -2 + 25px)) rotate(${-degrees}deg)`;
+                container.appendChild(num);
+            }
+        }
+    };
+    buildDialTicks(rpmTicksEl, 10, 1, 0.5, 8);
+
     const updateVehicle = (data = {}) => {
         const speed = Math.max(0, Math.round(numberOr(data.speed, 0)));
         const rpm = Math.max(0, Math.min(100, numberOr(data.rpm, 0)));
         const fuel = setVehicleLevel(vehicleFuel.closest('.vehicle-stat'), vehicleFuelFill, data.fuel);
         const engine = setVehicleLevel(vehicleEngine.closest('.vehicle-stat'), vehicleEngineFill, data.engine);
 
+        const unit = typeof data.unit === 'string' ? data.unit : 'KM/H';
+        const isMph = /mp/i.test(unit);
+        const speedMax = isMph ? 200 : 240;
+        if (unit !== speedDialUnit) {
+            speedDialUnit = unit;
+            buildDialTicks(speedTicksEl, speedMax, isMph ? 20 : 40, isMph ? 10 : 20);
+        }
+
         vehicleSpeed.textContent = String(speed).padStart(3, '0');
-        vehicleUnit.textContent = typeof data.unit === 'string' ? data.unit : 'KM/H';
+        vehicleUnit.textContent = unit;
         vehicleTrip.textContent = `${numberOr(data.trip, 0).toFixed(1)} KM`;
         vehicleFuel.textContent = String(Math.round(fuel));
         vehicleEngine.textContent = String(Math.round(engine));
         vehicleGear.textContent = typeof data.gear === 'string' ? data.gear : String(data.gear ?? 'N');
-        vehicleRpmFill.style.height = `${rpm}%`;
-        vehicleRpmFill.classList.toggle('is-redline', rpm >= 88);
+        vehicleHud.style.setProperty('--rpm-angle', `${-120 + rpm * 2.4}deg`);
+        vehicleHud.style.setProperty('--speed-angle', `${-120 + Math.min(100, (speed / speedMax) * 100) * 2.4}deg`);
+        if (vehicleRpmDial) vehicleRpmDial.classList.toggle('is-redline', rpm >= 88);
 
         vehicleLeftSignal.classList.toggle('is-active', data.leftIndicator === true || data.hazard === true);
         vehicleRightSignal.classList.toggle('is-active', data.rightIndicator === true || data.hazard === true);

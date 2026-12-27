@@ -385,21 +385,21 @@ body {
 }
 
 .vehicle-speed-panel {
+    /* Bottom-center panel matching the reference screenshot:
+       big digital speed on top, then ONE bottom row —
+       engine bar | signals | icons | fuel pump + fuel bar */
     position: fixed;
     left: 50%;
     bottom: var(--vehicle-bottom);
-    width: clamp(350px, 27vw, 510px);
-    min-height: clamp(92px, 10vh, 142px);
+    width: clamp(460px, 36vw, 640px);
     display: grid;
-    grid-template-columns: clamp(24px, 2vw, 38px) minmax(0, 1fr) clamp(24px, 2vw, 38px);
-    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(64px, 1fr) auto auto auto minmax(120px, 1.6fr);
     grid-template-areas:
-        "left telemetry right"
-        "left icons right";
+        "speed speed speed speed speed"
+        "engine sigl icons sigr fuel";
     align-items: center;
-    column-gap: clamp(9px, 0.75vw, 15px);
-    row-gap: clamp(7px, 0.65vh, 11px);
-    padding: clamp(7px, 0.65vh, 11px) clamp(10px, 0.8vw, 16px);
+    column-gap: clamp(8px, 0.8vw, 14px);
+    row-gap: clamp(6px, 0.7vh, 10px);
     color: #f4fffd;
     background: transparent;
     border: 0;
@@ -412,71 +412,35 @@ body {
     transform: translate(-50%, 0) scale(1);
 }
 
-.vehicle-speed-panel::before {
-    content: "";
-    position: absolute;
-    left: 13%;
-    right: 13%;
-    bottom: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(53, 223, 196, 0.66), transparent);
-    box-shadow: 0 0 8px rgba(53, 223, 196, 0.34);
-}
-
-.vehicle-speed-panel::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -2px;
-    width: 34px;
-    height: 2px;
-    border-radius: 4px;
-    background: var(--vehicle-accent);
-    box-shadow: 0 0 9px var(--vehicle-accent);
-    transform: translateX(-50%);
-}
-
-.vehicle-signal {
-    width: 100%;
-    color: rgba(220, 245, 241, 0.2);
-    font-size: clamp(30px, 2.8vh, 48px);
-    font-weight: 300;
-    line-height: 1;
-    text-align: center;
-    text-shadow: 0 2px 5px #000, 0 0 6px rgba(0, 0, 0, 0.8);
-}
-
-.vehicle-signal--left { grid-area: left; }
-.vehicle-signal--right { grid-area: right; }
-
-.vehicle-signal.is-active {
-    color: var(--vehicle-accent);
-    animation: vehicle-signal-blink 680ms steps(1, end) infinite;
-    text-shadow: 0 0 10px var(--vehicle-accent), 0 2px 4px #000;
-}
-
-.vehicle-telemetry {
-    grid-area: telemetry;
-    min-width: 0;
-    align-self: end;
+/* Telemetry/bars wrappers dissolve so their children become panel grid items */
+.vehicle-telemetry,
+.vehicle-bars-row {
+    display: contents;
 }
 
 .vehicle-speed-line {
+    grid-area: speed;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    gap: 9px;
+    gap: 10px;
+    width: fit-content;
+    justify-self: center;
+    padding: 3px 16px 5px;
+    border-radius: 12px;
+    background: rgba(4, 10, 12, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 .vehicle-speed-value {
     min-width: 2.65ch;
     color: #fff;
-    font-size: clamp(42px, 4.5vh, 76px);
-    font-weight: 260;
-    line-height: 0.82;
-    letter-spacing: -0.055em;
+    font-size: clamp(44px, 4.8vh, 76px);
+    font-weight: 270;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
     text-align: right;
-    text-shadow: 0 0 14px rgba(53, 223, 196, 0.26), 0 2px 5px #000;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.18), 0 2px 5px #000;
     font-variant-numeric: tabular-nums;
 }
 
@@ -484,60 +448,91 @@ body {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-bottom: 2px;
+    padding-bottom: 3px;
 }
 
 .vehicle-speed-unit {
     color: var(--vehicle-accent);
-    font-size: clamp(8px, 0.74vh, 13px);
+    font-size: clamp(9px, 0.8vh, 14px);
     font-weight: 900;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.08em;
     text-shadow: 0 1px 4px #000;
 }
 
 .vehicle-trip {
-    color: rgba(225, 248, 244, 0.48);
-    font-size: clamp(7px, 0.64vh, 11px);
+    color: rgba(225, 248, 244, 0.5);
+    font-size: clamp(8px, 0.7vh, 12px);
     font-weight: 750;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 4px #000;
 }
 
-.vehicle-bars-row {
+/* Turn signals: small dark squares flanking the icon row (as in the photo) */
+.vehicle-signal {
+    width: clamp(21px, 1.9vh, 29px);
+    height: clamp(21px, 1.9vh, 29px);
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(12px, 1vw, 19px);
-    margin-top: clamp(9px, 0.85vh, 14px);
-}
-
-.vehicle-stat {
-    min-width: 0;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 5px;
-}
-
-.vehicle-stat-label,
-.vehicle-stat-value {
-    color: rgba(226, 247, 244, 0.5);
-    font-size: clamp(6px, 0.58vh, 10px);
-    font-weight: 850;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 6px;
+    background: rgba(4, 8, 10, 0.5);
+    color: rgba(220, 245, 241, 0.28);
+    font-size: clamp(15px, 1.6vh, 22px);
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
     text-shadow: 0 1px 3px #000;
 }
 
+.vehicle-signal--left { grid-area: sigl; }
+.vehicle-signal--right { grid-area: sigr; }
+
+.vehicle-signal.is-active {
+    color: var(--vehicle-accent);
+    animation: vehicle-signal-blink 680ms steps(1, end) infinite;
+    text-shadow: 0 0 10px var(--vehicle-accent), 0 2px 4px #000;
+}
+
+/* Fuel/engine bars on the bottom row. Labels/values stay in the DOM
+   (JS still updates them) but are hidden, like the reference photo. */
+.vehicle-stat {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(5px, 0.5vw, 8px);
+}
+
+.vehicle-stat--engine { grid-area: engine; }
+.vehicle-stat--fuel { grid-area: fuel; }
+
+.vehicle-stat-label,
 .vehicle-stat-value {
-    min-width: 2.4ch;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+    display: none;
+}
+
+.fuel-pump {
+    flex: 0 0 auto;
+    width: clamp(15px, 1.5vh, 22px);
+    height: clamp(15px, 1.5vh, 22px);
+    display: grid;
+    place-items: center;
+    color: #ff5147;
+    filter: drop-shadow(0 0 5px rgba(255, 81, 71, 0.55)) drop-shadow(0 1px 2px #000);
+}
+
+.fuel-pump svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
 }
 
 .vehicle-stat-track {
-    height: clamp(3px, 0.38vh, 7px);
+    flex: 1 1 auto;
+    height: clamp(4px, 0.42vh, 7px);
     overflow: hidden;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    background: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
 .vehicle-stat-fill {
@@ -561,12 +556,11 @@ body {
 
 .vehicle-icons {
     grid-area: icons;
-    width: auto;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: clamp(13px, 1.15vw, 22px);
+    gap: clamp(11px, 1vw, 18px);
 }
 
 .vehicle-icon {
@@ -574,7 +568,7 @@ body {
     height: clamp(18px, 1.7vh, 29px);
     display: grid;
     place-items: center;
-    color: rgba(220, 244, 240, 0.27);
+    color: rgba(220, 244, 240, 0.3);
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9));
     transition: color 140ms ease, filter 140ms ease, transform 140ms ease;
 }

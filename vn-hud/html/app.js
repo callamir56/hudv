@@ -299,12 +299,17 @@
         });
     };
 
+    let speedWarnAt = null;
+    let speedDangerAt = null;
+
     const configureVehicle = (config = {}) => {
         vehicleHud.style.setProperty('--vehicle-bottom', `${numberOr(config.centerBottomVh, 1.8)}vh`);
         if (typeof config.accent === 'string') vehicleHud.style.setProperty('--vehicle-accent', config.accent);
         if (typeof config.warning === 'string') vehicleHud.style.setProperty('--vehicle-warning', config.warning);
         if (typeof config.danger === 'string') vehicleHud.style.setProperty('--vehicle-danger', config.danger);
         if (typeof config.gearColor === 'string') vehicleHud.style.setProperty('--vehicle-gear', config.gearColor);
+        speedWarnAt = typeof config.speedWarnAt === 'number' ? config.speedWarnAt : null;
+        speedDangerAt = typeof config.speedDangerAt === 'number' ? config.speedDangerAt : null;
     };
 
     const layoutVehicleRail = (layout = {}) => {
@@ -327,8 +332,15 @@
         const fuel = setVehicleLevel(vehicleFuel.closest('.vehicle-stat'), vehicleFuelFill, data.fuel);
         const engine = setVehicleLevel(vehicleEngine.closest('.vehicle-stat'), vehicleEngineFill, data.engine);
 
+        const unit = typeof data.unit === 'string' ? data.unit : 'KM/H';
+        const isMph = /mp/i.test(unit);
+        const warnAt = speedWarnAt ?? (isMph ? 75 : 120);
+        const dangerAt = speedDangerAt ?? (isMph ? 115 : 180);
+
         vehicleSpeed.textContent = String(speed).padStart(3, '0');
-        vehicleUnit.textContent = typeof data.unit === 'string' ? data.unit : 'KM/H';
+        vehicleUnit.textContent = unit;
+        vehicleSpeed.classList.toggle('is-warn', speed >= warnAt && speed < dangerAt);
+        vehicleSpeed.classList.toggle('is-danger', speed >= dangerAt);
         vehicleTrip.textContent = `${numberOr(data.trip, 0).toFixed(1)} KM`;
         vehicleFuel.textContent = String(Math.round(fuel));
         vehicleEngine.textContent = String(Math.round(engine));

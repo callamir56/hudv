@@ -186,6 +186,12 @@ local function resetVehicleState(newVehicle)
 end
 
 local function sendVehicleConfiguration()
+    local camera = Config.Camera or {}
+    if camera.Enabled ~= false then
+        local fov = tonumber(camera.VehicleFirstPersonFov) or 80.0
+        ExecuteCommand(('cam_vehicleFirstPersonFOV %.1f'):format(fov))
+    end
+
     SendNUIMessage({
         action = 'vehicle:configure',
         config = {
@@ -193,7 +199,9 @@ local function sendVehicleConfiguration()
             accent = Config.Vehicle.AccentColor,
             warning = Config.Vehicle.WarningColor,
             danger = Config.Vehicle.DangerColor,
-            gearColor = Config.Vehicle.GearColor
+            gearColor = Config.Vehicle.GearColor,
+            speedWarnAt = camera.SpeedWarnAt,
+            speedDangerAt = camera.SpeedDangerAt
         }
     })
 end
@@ -673,6 +681,10 @@ AddEventHandler('onClientResourceStop', function(resourceName)
     end
     vehicleState.seatbelt = false
     vehicleState.manualLights = nil
+    local camera = Config.Camera or {}
+    if camera.Enabled ~= false then
+        ExecuteCommand('cam_vehicleFirstPersonFOV -1')
+    end
     setSeatbeltChime(false)
     SendNUIMessage({ action = 'vehicle:visibility', visible = false })
 end)

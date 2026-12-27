@@ -468,6 +468,9 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+.vehicle-speed-value.is-warn { color: #ffd60a; }
+.vehicle-speed-value.is-danger { color: #ff5147; }
+
 .vehicle-speed-meta {
     display: flex;
     flex-direction: column;
@@ -512,7 +515,7 @@ body {
 .vehicle-signal--right { grid-area: sigr; }
 
 .vehicle-signal.is-active {
-    color: var(--vehicle-accent);
+    color: #ff9f1c;
     animation: vehicle-signal-blink 680ms steps(1, end) infinite;
 }
 

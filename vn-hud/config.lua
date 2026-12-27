@@ -300,6 +300,16 @@ Config.Vehicle = {
     GearColor = '#FFFFFF'
 }
 
+Config.Camera = {
+    Enabled = true,
+    -- POV (first-person) FOV داخل ماشین؛ ‎-1 یعنی برگرد به تنظیمات بازی
+    VehicleFirstPersonFov = 80.0,
+    -- رنگ سرعت: خالی گذاشته بشه خودکار از روی واحد حساب می‌شه
+    -- KM/H: زرد از 120، قرمز از 180 | MPH: زرد از 75، قرمز از 115
+    SpeedWarnAt = nil,
+    SpeedDangerAt = nil,
+}
+
 Config.Chat = {
     Enabled = true,
     OpenControl = 245,

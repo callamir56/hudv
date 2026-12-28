@@ -1,0 +1,1268 @@
+:root {
+    --hud-left: 0px;
+    --hud-top: 0px;
+    --hud-width: 270px;
+    --safe-top: 42px;
+    --safe-right: 12px;
+    --compass-top: 0px;
+    --status-background: rgba(4, 12, 9, 0.9);
+    --panel-accent: #35dfc4;
+    --compass-accent: #35dfc4;
+    --health-color: #35e878;
+    --health-color-end: #74f6a6;
+    --water-color: #38bdf8;
+    --water-color-end: #78d8ff;
+    --food-color: #ffb84d;
+    --food-color-end: #ffd17b;
+    --stamina-color: #f1d94c;
+    --stamina-color-end: #fff08a;
+    /* Glass chips (top-right player info) */
+    --glass-bg: rgba(6, 16, 14, 0.46);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --glass-blur: 14px;
+    --glass-gap: clamp(6px, 0.8vh, 10px);
+    --glass-radius: 999px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    color: #fff;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    pointer-events: none;
+}
+
+/* Top-center compass: intentionally has no panel or black background. */
+.compass {
+    position: fixed;
+    left: 50%;
+    top: var(--compass-top);
+    width: clamp(310px, 29vw, 540px);
+    height: clamp(43px, 4.5vh, 72px);
+    overflow: hidden;
+    background: transparent;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -5px);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms linear;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.compass.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.compass-track {
+    position: absolute;
+    inset: 0;
+}
+
+.compass-mark {
+    position: absolute;
+    top: clamp(2px, 0.3vh, 6px);
+    width: 42px;
+    height: 25px;
+    transform: translateX(-50%);
+    color: rgba(226, 255, 251, 0.5);
+    text-align: center;
+    text-shadow: 0 1px 4px #000, 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+.compass-mark::before {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 6px;
+    margin: 0 auto 2px;
+    background: currentColor;
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.compass-mark.is-intercardinal::before {
+    height: 8px;
+}
+
+.compass-mark.is-cardinal {
+    color: var(--compass-accent);
+    font-weight: 800;
+}
+
+.compass-mark.is-cardinal::before {
+    width: 2px;
+    height: 11px;
+    box-shadow: 0 0 7px var(--compass-accent), 0 1px 3px #000;
+}
+
+.compass-mark-label {
+    display: block;
+    font-size: clamp(8px, 0.82vh, 14px);
+    line-height: 1;
+    letter-spacing: 0.08em;
+}
+
+.compass-center-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 2px;
+    height: clamp(15px, 1.7vh, 28px);
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 8px var(--compass-accent), 0 1px 3px #000;
+    transform: translateX(-50%);
+}
+
+.compass-heading {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1px, 0.2vh, 4px);
+    min-width: 45px;
+    color: var(--compass-accent);
+    font-size: clamp(11px, 1.1vh, 19px);
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    text-shadow: 0 1px 4px #000, 0 0 7px rgba(0, 0, 0, 0.9);
+    transform: translateX(-50%);
+}
+
+/* Top-right information: each row is its own glass pill, separated by a gap. */
+.player-panel {
+    position: fixed;
+    top: var(--safe-top);
+    right: var(--safe-right);
+    width: clamp(280px, 19vw, 410px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--glass-gap);
+    background: transparent;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(8px);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms linear;
+}
+
+.player-panel.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+.identity-line,
+.money-line {
+    /* Glass chip: translucent, blurred, fully rounded (pill) edges */
+    position: relative;
+    overflow: hidden;
+    width: fit-content;
+    max-width: 100%;
+    min-height: clamp(28px, 3.1vh, 41px);
+    padding: clamp(4px, 0.55vh, 8px) clamp(11px, 1vw, 16px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(8px, 0.8vh, 12px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 45%, rgba(53, 223, 196, 0.09) 100%),
+        var(--glass-bg);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 10px 28px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    text-align: right;
+}
+
+/* Diagonal glass shine sweeping over every chip */
+.identity-line::before,
+.money-line::before,
+.weapon-display::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.13) 48%, transparent 62%);
+    pointer-events: none;
+}
+
+/* Per-row accent tint on the border */
+.identity-line--name {
+    border-color: rgba(53, 223, 196, 0.38);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 10px 28px rgba(0, 0, 0, 0.38),
+        0 0 16px rgba(53, 223, 196, 0.14);
+}
+
+.identity-line--gang {
+    border-color: rgba(255, 179, 64, 0.32);
+}
+
+.money-line {
+    border-color: rgba(100, 239, 160, 0.32);
+}
+
+/* Top-right icons (user-supplied icons8 set, trimmed to one optical size) */
+.identity-icon {
+    width: clamp(20px, 2.3vh, 31px);
+    height: clamp(20px, 2.3vh, 31px);
+    padding: clamp(3px, 0.3vh, 4px);
+    flex: 0 0 auto;
+    object-fit: contain;
+    pointer-events: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.player-primary,
+.player-secondary,
+.weapon-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 4px #000, 0 0 5px rgba(0, 0, 0, 0.9);
+}
+
+.player-primary {
+    color: #f5fffd;
+    font-size: clamp(13px, 1.25vh, 22px);
+    font-weight: 800;
+}
+
+.player-secondary {
+    color: rgba(242, 255, 252, 0.95);
+    font-size: clamp(11px, 1.1vh, 19px);
+    font-weight: 650;
+}
+
+.player-gang {
+    color: #ffb340;
+    font-weight: 700;
+}
+
+.money-item {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.money-value {
+    color: #f4fffd;
+    font-size: clamp(12px, 1.15vh, 20px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 4px #000, 0 0 5px rgba(0, 0, 0, 0.9);
+}
+
+.money-item--cash .money-value {
+    color: #64efa0;
+}
+
+.weapon-display {
+    /* Same glass pill as the identity/cash rows, wrapping ammo + weapon image */
+    position: relative;
+    overflow: hidden;
+    width: fit-content;
+    max-width: 100%;
+    min-height: clamp(28px, 3.1vh, 41px);
+    padding: clamp(4px, 0.55vh, 8px) clamp(11px, 1vw, 16px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(8px, 0.8vh, 12px);
+    border: 1px solid rgba(53, 223, 196, 0.30);
+    border-radius: var(--glass-radius);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 45%, rgba(53, 223, 196, 0.09) 100%),
+        var(--glass-bg);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 10px 28px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-3px);
+    transition: opacity 140ms ease, transform 140ms ease, visibility 140ms linear;
+}
+
+.weapon-display.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.weapon-copy {
+    /* No own box anymore — the glass chip is .weapon-display itself.
+       Kept as a small frosted ammo badge inside the chip. */
+    min-width: clamp(28px, 2.2vw, 38px);
+    max-width: clamp(76px, 7vw, 120px);
+    padding: clamp(3px, 0.3vh, 5px) clamp(8px, 0.6vw, 11px);
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    text-align: center;
+}
+
+.weapon-name {
+    display: none;
+}
+
+.weapon-ammo-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--panel-accent);
+}
+
+.weapon-ammo {
+    font-size: clamp(10px, 0.92vh, 15px);
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: 0.035em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 4px #000, 0 0 6px rgba(53, 223, 196, 0.16);
+}
+
+.weapon-image {
+    width: clamp(42px, 3.5vw, 64px);
+    height: clamp(22px, 2.6vh, 32px);
+    flex: 0 0 auto;
+    object-fit: contain;
+    object-position: center right;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.68)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9));
+}
+
+.weapon-image.is-missing {
+    display: none;
+}
+
+/* Vehicle HUD: fully transparent floating layout */
+.vehicle-hud {
+    --vehicle-accent: #35dfc4;
+    --vehicle-warning: #ffb84d;
+    --vehicle-danger: #ff4f63;
+    --vehicle-gear: #fff;
+    --vehicle-bottom: 1.8vh;
+    --rpm-left: 290px;
+    --rpm-top: 760px;
+    --rpm-height: 190px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 180ms ease, visibility 180ms linear;
+    pointer-events: none;
+}
+
+.vehicle-hud.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.vehicle-speed-panel {
+    /* Bottom-center panel, photo layout (speed on top, one bottom row:
+       engine bar | signals | icons | fuel pump + fuel bar) but styled
+       flat like the rest of this resource — solid colours, no glows,
+       no gradients/glass, just the original accent line underneath. */
+    position: fixed;
+    left: 50%;
+    bottom: var(--vehicle-bottom);
+    width: clamp(460px, 36vw, 640px);
+    display: grid;
+    grid-template-columns: minmax(64px, 1fr) auto auto auto minmax(120px, 1.6fr);
+    grid-template-areas:
+        "speed speed speed speed speed"
+        "engine sigl icons sigr fuel";
+    align-items: center;
+    column-gap: clamp(8px, 0.8vw, 14px);
+    row-gap: clamp(6px, 0.7vh, 10px);
+    padding: 2px 2px 7px;
+    color: #f4fffd;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transform: translate(-50%, 9px) scale(0.97);
+    transition: transform 200ms ease;
+}
+
+.vehicle-hud.is-visible .vehicle-speed-panel {
+    transform: translate(-50%, 0) scale(1);
+}
+
+/* Original resource accent line under the panel (kept from the old design) */
+.vehicle-speed-panel::before {
+    content: "";
+    position: absolute;
+    left: 13%;
+    right: 13%;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(53, 223, 196, 0.66), transparent);
+}
+
+.vehicle-speed-panel::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    width: 34px;
+    height: 2px;
+    border-radius: 4px;
+    background: var(--vehicle-accent);
+    transform: translateX(-50%);
+}
+
+/* Telemetry/bars wrappers dissolve so their children become panel grid items */
+.vehicle-telemetry,
+.vehicle-bars-row {
+    display: contents;
+}
+
+.vehicle-speed-line {
+    grid-area: speed;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    width: fit-content;
+    justify-self: center;
+    padding: 3px 14px 5px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.38);
+}
+
+.vehicle-speed-value {
+    min-width: 2.65ch;
+    color: #fff;
+    font-size: clamp(44px, 4.8vh, 76px);
+    font-weight: 260;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    text-align: right;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+    font-variant-numeric: tabular-nums;
+}
+
+.vehicle-speed-value.is-warn { color: #ffd60a; }
+.vehicle-speed-value.is-danger { color: #ff5147; }
+
+.vehicle-speed-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 3px;
+}
+
+.vehicle-speed-unit {
+    color: var(--vehicle-accent);
+    font-size: clamp(9px, 0.8vh, 14px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 3px #000;
+}
+
+.vehicle-trip {
+    color: rgba(225, 248, 244, 0.5);
+    font-size: clamp(8px, 0.7vh, 12px);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 3px #000;
+}
+
+/* Turn signals: small dark squares flanking the icon row (as in the photo) */
+.vehicle-signal {
+    width: clamp(21px, 1.9vh, 29px);
+    height: clamp(21px, 1.9vh, 29px);
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    color: rgba(220, 245, 241, 0.28);
+    font-size: clamp(15px, 1.6vh, 22px);
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 0 1px 3px #000;
+}
+
+.vehicle-signal--left { grid-area: sigl; }
+.vehicle-signal--right { grid-area: sigr; }
+
+.vehicle-signal.is-active {
+    color: #ff9f1c;
+    animation: vehicle-signal-blink 680ms steps(1, end) infinite;
+}
+
+/* Fuel/engine bars on the bottom row. Labels/values stay in the DOM
+   (JS still updates them) but are hidden, like the reference photo. */
+.vehicle-stat {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(5px, 0.5vw, 8px);
+}
+
+.vehicle-stat--engine { grid-area: engine; }
+.vehicle-stat--fuel { grid-area: fuel; }
+
+.vehicle-stat-label,
+.vehicle-stat-value {
+    display: none;
+}
+
+.fuel-pump {
+    flex: 0 0 auto;
+    width: clamp(15px, 1.5vh, 22px);
+    height: clamp(15px, 1.5vh, 22px);
+    display: grid;
+    place-items: center;
+    color: #ff5147;
+}
+
+.fuel-pump svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+
+.vehicle-stat-track {
+    flex: 1 1 auto;
+    height: clamp(4px, 0.42vh, 7px);
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.13);
+}
+
+.vehicle-stat-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--vehicle-accent);
+    transition: width 180ms linear, background 180ms ease;
+}
+
+.vehicle-stat.is-low .vehicle-stat-fill {
+    background: var(--vehicle-warning);
+}
+
+.vehicle-stat.is-critical .vehicle-stat-fill {
+    background: var(--vehicle-danger);
+}
+
+.vehicle-icons {
+    grid-area: icons;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(11px, 1vw, 18px);
+}
+
+.vehicle-icon {
+    width: clamp(18px, 1.7vh, 29px);
+    height: clamp(18px, 1.7vh, 29px);
+    display: grid;
+    place-items: center;
+    color: rgba(220, 244, 240, 0.3);
+    transition: color 140ms ease, transform 140ms ease;
+}
+
+.vehicle-icon svg {
+    width: 88%;
+    height: 88%;
+    fill: currentColor;
+}
+
+.vehicle-icon.is-active {
+    color: var(--vehicle-accent);
+    transform: translateY(-1px);
+}
+
+.vehicle-icon.is-danger {
+    color: var(--vehicle-danger);
+}
+
+.vehicle-rpm-rail {
+    position: fixed;
+    left: var(--rpm-left);
+    top: var(--rpm-top);
+    width: clamp(42px, 2.7vw, 57px);
+    height: var(--rpm-height);
+    min-height: 125px;
+    max-height: 260px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    gap: 7px;
+    padding: 4px 3px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transform: translateX(-6px);
+    transition: transform 180ms ease;
+}
+
+.vehicle-hud.is-visible .vehicle-rpm-rail {
+    transform: translateX(0);
+}
+
+.vehicle-rpm-label,
+.vehicle-gear-label {
+    color: rgba(255, 255, 255, 0.52);
+    font-size: clamp(6px, 0.52vh, 9px);
+    font-weight: 900;
+    letter-spacing: 0.11em;
+    text-shadow: 0 1px 4px #000;
+}
+
+.vehicle-rpm-track {
+    position: relative;
+    width: clamp(7px, 0.62vw, 11px);
+    height: 100%;
+    overflow: visible;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.72);
+}
+
+.vehicle-rpm-fill {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    height: 0%;
+    max-height: calc(100% - 4px);
+    border-radius: 999px;
+    background: var(--vehicle-gear);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.78);
+    transition: height 75ms linear;
+}
+
+.vehicle-rpm-fill.is-redline {
+    background: var(--vehicle-danger);
+    box-shadow: 0 0 9px var(--vehicle-danger);
+}
+
+.vehicle-rpm-ticks {
+    position: absolute;
+    inset: 3px -9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.vehicle-rpm-ticks i {
+    display: block;
+    width: 5px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.36);
+    box-shadow: 0 1px 2px #000;
+}
+
+.vehicle-gear-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: transparent;
+}
+
+.vehicle-gear {
+    min-width: 1.25em;
+    color: var(--vehicle-gear);
+    font-size: clamp(22px, 2.25vh, 39px);
+    font-weight: 320;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.58), 0 2px 4px #000;
+}
+
+@keyframes vehicle-signal-blink {
+    0%, 48% { opacity: 1; }
+    49%, 100% { opacity: 0.17; }
+}
+
+/* Bottom-right radial voice visualizer */
+.voice-widget {
+    --voice-size: 7.8vh;
+    --voice-radius: -3.82vh;
+    --voice-right: 1.35vw;
+    --voice-bottom: 1.8vh;
+    --voice-accent: #35dfc4;
+    --voice-radio: #38bdf8;
+    --voice-live-color: var(--voice-accent);
+    position: fixed;
+    right: var(--voice-right);
+    bottom: var(--voice-bottom);
+    width: var(--voice-size);
+    height: var(--voice-size);
+    min-width: 62px;
+    min-height: 62px;
+    max-width: 124px;
+    max-height: 124px;
+    display: grid;
+    place-items: center;
+    opacity: 0.62;
+    visibility: visible;
+    transform: scale(0.94);
+    transition: opacity 160ms ease, transform 180ms ease, visibility 160ms linear;
+    pointer-events: none;
+}
+
+.voice-widget.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.82);
+}
+
+.voice-widget.is-talking {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.voice-widget.is-radio {
+    --voice-live-color: var(--voice-radio);
+}
+
+.voice-core {
+    position: relative;
+    z-index: 3;
+    width: 57%;
+    height: 57%;
+    border: 1px solid rgba(53, 223, 196, 0.24);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, rgba(11, 37, 35, 0.94), rgba(2, 10, 11, 0.9));
+    box-shadow: 0 5px 17px rgba(0, 0, 0, 0.42), inset 0 0 12px rgba(53, 223, 196, 0.06);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.voice-widget.is-talking .voice-core {
+    border-color: var(--voice-live-color);
+    box-shadow: 0 0 13px var(--voice-live-color), inset 0 0 15px rgba(255, 255, 255, 0.06);
+}
+
+.voice-core::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.14), transparent 42%);
+    pointer-events: none;
+}
+
+.voice-bars {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    border-radius: 50%;
+    will-change: transform;
+}
+
+.voice-widget.is-talking .voice-bars {
+    animation: voice-orbit 7s linear infinite;
+}
+
+.voice-widget.is-talking .voice-core {
+    animation: voice-core-breathe 620ms ease-in-out infinite alternate;
+}
+
+.voice-bar {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(1px, 0.13vh, 3px);
+    height: 7%;
+    border-radius: 999px;
+    background: rgba(140, 210, 202, 0.24);
+    transform: translate(-50%, -50%) rotate(var(--bar-angle)) translateY(var(--voice-radius));
+    transform-origin: center;
+    transition: background 120ms ease, opacity 120ms ease;
+}
+
+.voice-widget.is-talking .voice-bar {
+    background: var(--voice-live-color);
+    box-shadow: 0 0 7px var(--voice-live-color);
+    animation: voice-laser 520ms ease-in-out infinite alternate;
+    animation-delay: var(--bar-delay);
+}
+
+.voice-pulse {
+    position: absolute;
+    z-index: 1;
+    width: 58%;
+    height: 58%;
+    border: 1px solid var(--voice-live-color);
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.voice-widget.is-talking .voice-pulse--one {
+    animation: voice-echo 1.25s ease-out infinite;
+}
+
+.voice-widget.is-talking .voice-pulse--two {
+    animation: voice-echo 1.25s 0.48s ease-out infinite;
+}
+
+@keyframes voice-orbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes voice-core-breathe {
+    from { transform: scale(0.96); }
+    to { transform: scale(1.06); }
+}
+
+@keyframes voice-laser {
+    0% { height: 5%; opacity: 0.48; }
+    50% { height: var(--bar-level, 12%); opacity: 1; }
+    100% { height: 9%; opacity: 0.72; }
+}
+
+@keyframes voice-echo {
+    0% { transform: scale(0.86); opacity: 0.52; }
+    70% { opacity: 0.14; }
+    100% { transform: scale(1.68); opacity: 0; }
+}
+
+/* ---- Chat: full-width tinted message cards + bottom input bar,
+          modelled on the reference (no GIF / settings buttons) ---- */
+.chat-shell {
+    --chat-accent: #35dfc4;
+    --chat-top: 2.2vh;
+    --chat-left: 1.4vw;
+    --chat-width: 26vw;
+    --chat-height: 28vh;
+    position: fixed;
+    top: var(--chat-top);
+    left: var(--chat-left);
+    width: clamp(350px, var(--chat-width), 520px);
+    height: clamp(230px, var(--chat-height), 360px);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.chat-shell.is-open {
+    /* No box at all: no faint black background / 4-corner panel.
+       Only the messages themselves and the glass input bar are visible. */
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: auto;
+}
+
+.chat-messages {
+    min-height: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.chat-shell.is-open .chat-messages {
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.chat-messages::-webkit-scrollbar { width: 5px; }
+.chat-messages::-webkit-scrollbar-track { border-radius: 6px; background: rgba(255, 255, 255, 0.04); }
+.chat-messages::-webkit-scrollbar-thumb { border-radius: 6px; background: rgba(53, 223, 196, 0.45); }
+.chat-messages { scrollbar-width: thin; scrollbar-color: rgba(53, 223, 196, 0.45) rgba(255, 255, 255, 0.04); }
+
+/* One card per message, tinted with that message's own colour */
+.chat-message {
+    --message-rgb: 53, 223, 196;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid rgba(var(--message-rgb), 0.16);
+    border-radius: 8px;
+    background:
+        linear-gradient(90deg, rgba(var(--message-rgb), 0.20), rgba(var(--message-rgb), 0.06) 68%),
+        rgba(5, 9, 11, 0.60);
+    color: rgba(240, 255, 252, 0.92);
+    font-size: clamp(13px, 1.2vh, 20px);
+    line-height: 1.35;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    overflow-wrap: anywhere;
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.chat-message.is-faded { opacity: 0; transform: translateX(-5px); }
+.chat-shell.is-open .chat-message { opacity: 1; transform: translateX(0); }
+
+.chat-icon {
+    width: clamp(30px, 3.1vh, 40px);
+    height: clamp(30px, 3.1vh, 40px);
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.38);
+    color: var(--message-color, var(--chat-accent));
+}
+.chat-icon svg { width: 58%; height: 58%; fill: currentColor; }
+.chat-icon svg.is-stroke { fill: none; stroke: currentColor; }
+
+.chat-body { min-width: 0; flex: 1 1 auto; }
+
+.chat-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.chat-tag {
+    flex: 0 0 auto;
+    color: var(--message-color, var(--chat-accent));
+    font-size: 0.68em;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    opacity: 0.65;
+}
+
+.chat-author {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--message-color, var(--chat-accent));
+    font-size: 0.94em;
+    font-weight: 800;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-time {
+    flex: 0 0 auto;
+    color: rgba(235, 245, 248, 0.38);
+    font-size: 0.72em;
+    font-variant-numeric: tabular-nums;
+}
+
+.chat-text {
+    margin-top: 1px;
+    color: rgb(var(--message-rgb));
+    opacity: 0.88;
+}
+
+/* Command (/cmd) suggestions: a dropdown at the very bottom of the
+   chat, hanging below the input bar, with a UI-styled scrollbar */
+.chat-suggestions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 60;
+    display: none;
+    max-height: min(180px, 24vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(53, 223, 196, 0.55) rgba(255, 255, 255, 0.04);
+}
+
+.chat-shell.is-open .chat-suggestions.has-items {
+    display: block;
+    animation: chat-suggestions-in 140ms ease;
+}
+
+@keyframes chat-suggestions-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-suggestions::-webkit-scrollbar { width: 5px; }
+.chat-suggestions::-webkit-scrollbar-track { border-radius: 6px; background: rgba(255, 255, 255, 0.04); }
+.chat-suggestions::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: rgba(53, 223, 196, 0.55);
+    box-shadow: 0 0 5px rgba(53, 223, 196, 0.25);
+}
+.chat-suggestions::-webkit-scrollbar-thumb:hover { background: rgba(53, 223, 196, 0.8); }
+
+.chat-suggestion {
+    /* Each suggestion is its own small glass pill, like the input bar */
+    display: flex;
+    gap: 8px;
+    margin-bottom: 5px;
+    padding: 5px 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 45%, rgba(53, 223, 196, 0.08) 100%),
+        var(--glass-bg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    font-size: clamp(11px, 1vh, 17px);
+    text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.85);
+    cursor: pointer;
+}
+.chat-suggestion:hover .chat-suggestion-name { color: #c8fff4; }
+.chat-suggestion:hover .chat-suggestion-help { color: rgba(235, 250, 247, 0.85); }
+
+.chat-suggestion-name { flex: 0 0 auto; color: var(--chat-accent); font-weight: 800; }
+
+.chat-suggestion-help {
+    min-width: 0;
+    overflow: hidden;
+    color: rgba(226, 249, 246, 0.48);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Input bar — reference layout, minus GIF and settings.
+   Glass pill, same material as the top-right player chips. */
+.chat-input-row {
+    position: relative;
+    display: none;
+    min-height: clamp(40px, 4.2vh, 52px);
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px 0 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 45%, rgba(53, 223, 196, 0.09) 100%),
+        var(--glass-bg);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 10px 28px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+.chat-shell.is-open .chat-input-row { display: flex; }
+
+.chat-tool-btn {
+    width: clamp(28px, 3vh, 38px);
+    height: clamp(28px, 3vh, 38px);
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(235, 245, 248, 0.55);
+    cursor: pointer;
+    transition: color 120ms ease, background 120ms ease, transform 120ms ease;
+}
+.chat-tool-btn svg { width: 62%; height: 62%; fill: currentColor; }
+.chat-tool-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.chat-tool-btn:active { transform: scale(0.94); }
+.chat-send { color: rgba(235, 245, 248, 0.8); }
+.chat-send:hover { color: var(--chat-accent); }
+
+.chat-input {
+    min-width: 0;
+    flex: 1 1 auto;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f2f7f8;
+    font: inherit;
+    font-size: clamp(13px, 1.2vh, 20px);
+    caret-color: var(--chat-accent);
+}
+
+.chat-input::placeholder { color: rgba(226, 238, 240, 0.34); }
+
+/* Counter is kept in the DOM for the script, but not shown (reference has none) */
+.chat-counter { display: none; }
+
+.emoji-picker {
+    position: absolute;
+    right: 6px;
+    bottom: calc(100% + 8px);
+    z-index: 5;
+    width: min(270px, 72%);
+    display: none;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 45%, rgba(53, 223, 196, 0.09) 100%),
+        var(--glass-bg);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 12px 28px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+.emoji-picker.is-open { display: grid; }
+
+.emoji-option {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font-family: "Segoe UI Emoji", sans-serif;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.emoji-option:hover { background: rgba(255, 255, 255, 0.09); }
+
+/* Bottom-left status row */
+.status-hud {
+    position: fixed;
+    left: var(--hud-left);
+    top: var(--hud-top);
+    width: var(--hud-width);
+    height: clamp(18px, 2.25vh, 42px);
+    display: flex;
+    align-items: stretch;
+    gap: clamp(3px, 0.34vh, 7px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity 160ms ease, transform 180ms ease, visibility 160ms linear;
+    will-change: opacity, transform;
+}
+
+.status-hud.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.status-item {
+    --item-color: #fff;
+    --item-color-end: #fff;
+    --item-value: 100%;
+    min-width: 0;
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(2px, 0.28vh, 5px);
+    padding: clamp(2px, 0.28vh, 5px);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    border-radius: clamp(5px, 0.55vh, 10px);
+    background: var(--status-background);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
+}
+
+.status-item--health {
+    --item-color: var(--health-color);
+    --item-color-end: var(--health-color-end);
+    flex-grow: 1.68;
+}
+
+.status-item--water {
+    --item-color: var(--water-color);
+    --item-color-end: var(--water-color-end);
+}
+
+.status-item--food {
+    --item-color: var(--food-color);
+    --item-color-end: var(--food-color-end);
+}
+
+.status-item--stamina {
+    --item-color: var(--stamina-color);
+    --item-color-end: var(--stamina-color-end);
+}
+
+.status-icon {
+    width: clamp(12px, 1.35vh, 25px);
+    height: clamp(12px, 1.35vh, 25px);
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+}
+
+.status-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--item-color);
+    filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.42));
+}
+
+.status-track {
+    position: relative;
+    min-width: 8px;
+    height: clamp(7px, 0.82vh, 16px);
+    flex: 1 1 auto;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.075);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+}
+
+.status-fill {
+    position: absolute;
+    inset: 1px auto 1px 1px;
+    width: var(--item-value);
+    max-width: calc(100% - 2px);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--item-color), var(--item-color-end));
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.09);
+    transition: width 150ms linear;
+}
+
+@media (max-width: 1100px) {
+    .compass {
+        width: min(40vw, 390px);
+    }
+
+    .player-panel {
+        width: min(34vw, 330px);
+    }
+}
